@@ -179,18 +179,15 @@ pub(crate) fn spawn_program_on_event(
             env.insert("PLAYER_EVENT", "shuffle_changed".to_string());
             env.insert("SHUFFLE", shuffle.to_string());
         }
-        PlayerEvent::RepeatChanged { repeat } => {
+        PlayerEvent::RepeatChanged { .. } => {
             env.insert("PLAYER_EVENT", "repeat_changed".to_string());
-            let val = match repeat {
-                true => "all",
-                false => "none",
-            }
-            .to_string();
-            env.insert("REPEAT", val);
         }
         PlayerEvent::AutoPlayChanged { auto_play } => {
             env.insert("PLAYER_EVENT", "autoplay_changed".to_string());
             env.insert("AUTOPLAY", auto_play.to_string());
+        }
+        PlayerEvent::PositionChanged { .. } => {
+            env.insert("PLAYER_EVENT", "position_changed".to_string());
         }
         PlayerEvent::FilterExplicitContentChanged { filter } => {
             env.insert("PLAYER_EVENT", "filterexplicit_changed".to_string());

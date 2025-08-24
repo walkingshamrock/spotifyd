@@ -93,7 +93,7 @@ impl From<DeviceType> for LSDeviceType {
             DeviceType::UnknownSpotify => LSDeviceType::UnknownSpotify,
             DeviceType::CarThing => LSDeviceType::CarThing,
             DeviceType::Observer => LSDeviceType::Observer,
-            DeviceType::HomeThing => LSDeviceType::HomeThing,
+            DeviceType::HomeThing => LSDeviceType::Unknown,
         }
     }
 }
@@ -251,7 +251,7 @@ pub enum ExecutionMode {
     #[command(visible_alias = "auth")]
     Authenticate {
         /// The port to use for the OAuth redirect
-        #[arg(long, default_value_t = 8000)]
+        #[arg(long, default_value_t = 9191)]
         oauth_port: u16,
     },
 }

@@ -14,7 +14,7 @@ use futures::{
     stream::Peekable,
     Future, FutureExt, StreamExt,
 };
-use librespot_connect::{config::ConnectConfig, spirc::Spirc};
+use librespot_connect::{ConnectConfig, Spirc};
 use librespot_core::{
     authentication::Credentials, cache::Cache, config::DeviceType, session::Session, Error,
     SessionConfig,
@@ -24,7 +24,7 @@ use librespot_playback::{
     audio_backend::Sink,
     config::{AudioFormat, PlayerConfig},
     mixer::Mixer,
-    player::Player,
+    player::{Player, PlayerEvent},
 };
 use log::{error, info};
 use std::pin::Pin;
@@ -125,8 +125,9 @@ impl MainLoop {
                     name: self.device_name.clone(),
                     device_type: self.device_type,
                     is_group: false,
-                    initial_volume: self.initial_volume,
-                    has_volume_ctrl: self.has_volume_ctrl,
+                    initial_volume: self.initial_volume.unwrap_or(50),
+                    disable_volume: !self.has_volume_ctrl,
+                    volume_steps: 64,
                 },
                 session.clone(),
                 creds.clone(),
@@ -211,7 +212,9 @@ impl MainLoop {
             let mut running_event_program = Box::pin(Fuse::terminated());
 
             let mut event_channel = connection.player.get_player_event_channel();
-
+            let mut is_playing = false;
+            let mut received_play_request_change = false;
+            
             loop {
                 tokio::select!(
                     // a new session has been started via the discovery stream
@@ -226,6 +229,15 @@ impl MainLoop {
                     }
                     // spirc was shut down by some external factor
                     _ = &mut spirc_task => {
+                        // The SPIRC task ended. This could be due to:
+                        // 1. Normal shutdown
+                        // 2. Device became inactive but failed to stop player (our bug)
+                        // 3. Connection issues
+                        if is_playing {
+                            info!("SPIRC task ended while music was playing - stopping playback");
+                            connection.player.stop();
+                            is_playing = false;
+                        }
                         break;
                     }
                     // dbus stopped unexpectedly
@@ -242,6 +254,46 @@ impl MainLoop {
                     // a new player event is available and no program is running
                     event = event_channel.recv(), if running_event_program.is_terminated() => {
                         let event = event.unwrap();
+                        
+                        // Track the specific sequence that leads to the 411 error bug
+                        match &event {
+                            PlayerEvent::PlayRequestIdChanged { .. } => {
+                                info!("Player event: {:?}", event);
+                                received_play_request_change = true;
+                            },
+                            PlayerEvent::Playing { track_id, .. } => {
+                                info!("Player event: Playing (track: {})", track_id.to_base62().unwrap_or_default());
+                                is_playing = true;
+                                
+                                // If we received a PlayRequestIdChanged followed by Playing,
+                                // this might be the problematic sequence that leads to device switching
+                                if received_play_request_change {
+                                    info!("Detected PlayRequestIdChanged -> Playing sequence - potential device switch");
+                                    // Wait a brief moment to see if we get a natural Stopped event
+                                    // If not, we might need to manually stop due to the 411 bug
+                                }
+                                received_play_request_change = false;
+                            },
+                            PlayerEvent::Paused { .. } => {
+                                info!("Player event: Paused");  
+                                is_playing = false;
+                                received_play_request_change = false;
+                            },
+                            PlayerEvent::Stopped { .. } => {
+                                info!("Player event: Stopped");
+                                is_playing = false;
+                                received_play_request_change = false;
+                            },
+                            PlayerEvent::TrackChanged { audio_item } => {
+                                let track_id = audio_item.track_id.to_base62().unwrap_or_default();
+                                info!("Player event: TrackChanged (track: {})", track_id);
+                            },
+                            // Log all other events
+                            _ => {
+                                info!("Player event: {:?}", event);
+                            }
+                        }
+                        
                         #[cfg(feature = "dbus_mpris")]
                         if let Some(ref tx) = mpris_event_tx {
                             tx.send(event.clone()).unwrap();
