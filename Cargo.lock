@@ -1777,7 +1777,6 @@ dependencies = [
 [[package]]
 name = "librespot-audio"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "aes",
  "bytes",
@@ -1797,7 +1796,6 @@ dependencies = [
 [[package]]
 name = "librespot-connect"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "futures-util",
  "librespot-core",
@@ -1816,7 +1814,6 @@ dependencies = [
 [[package]]
 name = "librespot-core"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "aes",
  "base64",
@@ -1873,7 +1870,6 @@ dependencies = [
 [[package]]
 name = "librespot-discovery"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "aes",
  "base64",
@@ -1900,7 +1896,6 @@ dependencies = [
 [[package]]
 name = "librespot-metadata"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "async-trait",
  "bytes",
@@ -1917,7 +1912,6 @@ dependencies = [
 [[package]]
 name = "librespot-oauth"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "log",
  "oauth2",
@@ -1930,7 +1924,6 @@ dependencies = [
 [[package]]
 name = "librespot-playback"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "alsa",
  "cpal",
@@ -1957,7 +1950,6 @@ dependencies = [
 [[package]]
 name = "librespot-protocol"
 version = "0.6.0-dev"
-source = "git+https://github.com/librespot-org/librespot?branch=dev#78ce118d32912adfb2705481f69c83df6a88211f"
 dependencies = [
  "protobuf",
  "protobuf-codegen",
